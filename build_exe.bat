@@ -1,7 +1,7 @@
 @echo off
-rem Build ShotApp.exe (first run takes a few minutes)
+rem Build AS_sniper.exe (first run takes a few minutes)
 pip install pyinstaller PySide6 pillow jpholiday
-pyinstaller --noconfirm --windowed --name ShotApp shot_app.py
+pyinstaller --noconfirm --windowed --name AS_sniper shot_app.py
 echo.
-echo Done: dist\ShotApp\ShotApp.exe
+echo Done: dist\AS_sniper\AS_sniper.exe
 pause

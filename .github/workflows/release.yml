@@ -35,16 +35,32 @@ jobs:
         run: python tests/smoke_test.py
 
       - name: Build exe
-        run: pyinstaller --noconfirm --windowed --name ShotApp shot_app.py
+        run: pyinstaller --noconfirm --windowed --name AS_sniper shot_app.py
+
+      - name: Startup check
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          # 作ったexeが、起動直後に落ちないことだけ確かめる（コピーで動かすので、配布物は汚れない）
+          $check = Join-Path $env:RUNNER_TEMP "startup_check"
+          Copy-Item dist/AS_sniper $check -Recurse
+          $p = Start-Process (Join-Path $check "AS_sniper.exe") -PassThru
+          Start-Sleep -Seconds 8
+          if ($p.HasExited) { Write-Error "exe exited right after launch (exit code $($p.ExitCode))"; exit 1 }
+          Stop-Process -Id $p.Id -Force
+          Write-Host "startup check passed"
 
       - name: Zip
         shell: pwsh
-        run: Compress-Archive -Path dist/ShotApp -DestinationPath ShotApp-windows.zip
+        run: |
+          Copy-Item release/README.txt, release/skip_dates.example.txt dist/AS_sniper/
+          Compress-Archive -Path dist/AS_sniper -DestinationPath AS_sniper-windows.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ShotApp-windows
-          path: ShotApp-windows.zip
+          name: AS_sniper-windows
+          path: AS_sniper-windows.zip
 
       - name: Publish to Releases
         if: github.event_name == 'push' || github.event.inputs.tag != ''
@@ -52,4 +68,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
-        run: gh release create $env:TAG ShotApp-windows.zip --title $env:TAG --generate-notes --target $env:GITHUB_SHA
+        run: gh release create $env:TAG AS_sniper-windows.zip --title $env:TAG --notes-file release/RELEASE_NOTES.md --generate-notes --target $env:GITHUB_SHA

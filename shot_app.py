@@ -26,7 +26,7 @@ from PySide6.QtCore import (QAbstractNativeEventFilter, QEventLoop, QRectF, QThr
 from PySide6.QtCore import Signal
 from PySide6.QtGui import QColor, QDesktopServices, QFontDatabase, QGuiApplication, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
+    QApplication, QCheckBox, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
     QLineEdit, QMenuBar, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy, QSpinBox,
     QTabWidget, QTimeEdit, QVBoxLayout, QWidget,
 )
@@ -60,7 +60,7 @@ QFrame#dropArea {
 }
 QFrame#resultPanel { background: #ffffff; border-radius: 12px; }
 QComboBox { min-height: 30px; }
-QLineEdit, QSpinBox, QDoubleSpinBox, QTimeEdit { min-height: 26px; }
+QLineEdit, QSpinBox, QTimeEdit { min-height: 26px; }
 QTabBar::tab { padding: 10px 15px; }
 QPushButton { padding: 6px 13px; min-height: 23px; }
 QPushButton#runButton {
@@ -386,7 +386,8 @@ class OutputPanel(QFrame):
         self.hide_check = QCheckBox("撮る瞬間は、このウィンドウを隠す（範囲に重なるとき）")
         self.hide_check.setChecked(True)
         caption = text_label("スクショの保存先フォルダ", "section")
-        hint = text_label("フォルダをここへドロップしても指定できます", "detail")
+        hint = text_label("フォルダのドロップでも指定できます", "detail")
+        hint.setWordWrap(False)
         head = QHBoxLayout()
         head.addWidget(caption)
         head.addWidget(hint, 1, Qt.AlignmentFlag.AlignRight)
@@ -514,7 +515,7 @@ class ShotWindow(QWidget):
         self.frame = RegionFrame()
 
         self.setObjectName("shotWindow")
-        self.setWindowTitle("DIY AutoML  |  Shot")
+        self.setWindowTitle("AS_sniper")
         self.setMinimumWidth(640)
         available = QGuiApplication.primaryScreen().availableGeometry().height()
         self.resize(860, max(640, min(1000, available - 40)))
@@ -560,7 +561,7 @@ class ShotWindow(QWidget):
         self.skip_edit.textChanged.connect(self.update_auto_controls)
         for w in (self.auto_header, self.skip_edit):
             w.textChanged.connect(self.update_preview)
-        self.interval.valueChanged.connect(self.update_preview)
+        self.interval.timeChanged.connect(self.update_preview)
         self.output.format.currentIndexChanged.connect(self.update_preview)
         self.manual_naming.currentIndexChanged.connect(self.update_manual_controls)
 
@@ -583,27 +584,42 @@ class ShotWindow(QWidget):
         lay.setSpacing(10)
         lay.addWidget(text_label("撮影範囲を決める", "section"))
         lay.addWidget(text_label("「範囲を指定」を押すと画面が暗くなります。撮りたい範囲をドラッグしてください（Escで中止）。"
-                                 "範囲は下のファイルに保存され、自動撮影・手動撮影で使えます。", "detail"))
+                                 "指定したあと、「保存」で下のファイルに書き込みます。", "detail"))
         self.range_row = RegionFileRow(must_exist=False, default=DEFAULT_REGION_FILE)
         lay.addWidget(self.range_row)
-        buttons = QHBoxLayout()
+        self.pending_region = None            # 指定したが、まだ保存していない範囲
+        pick_row = QHBoxLayout()
         self.pick_button = QPushButton("範囲を指定…")
         self.pick_button.setObjectName("runButton")
         self.range_frame_button = QPushButton("赤枠で確認（5秒）")
-        buttons.addWidget(self.pick_button)
-        buttons.addWidget(self.range_frame_button)
-        buttons.addStretch(1)
-        lay.addLayout(buttons)
+        pick_row.addWidget(self.pick_button)
+        pick_row.addWidget(self.range_frame_button)
+        pick_row.addStretch(1)
+        lay.addLayout(pick_row)
         box, inner = panel()
+        self.range_caption = text_label("今の範囲", "section")
         self.range_size = text_label("—", "metric")
         self.range_detail = text_label("", "detail")
-        inner.addWidget(text_label("今の範囲", "section"))
+        self.save_pending_button = QPushButton("保存")
+        self.save_pending_button.setObjectName("runButton")
+        self.discard_pending_button = QPushButton("破棄")
+        self.save_as_button = QPushButton("名前を付けて保存…")
+        decide = QHBoxLayout()
+        decide.addWidget(self.save_pending_button)
+        decide.addWidget(self.discard_pending_button)
+        decide.addWidget(self.save_as_button)
+        decide.addStretch(1)
+        inner.addWidget(self.range_caption)
         inner.addWidget(self.range_size)
         inner.addWidget(self.range_detail)
+        inner.addLayout(decide)
         lay.addWidget(box)
         lay.addStretch(1)
-        self.pick_button.clicked.connect(lambda: self.pick_into(self.range_row))
-        self.range_frame_button.clicked.connect(lambda: self.show_frame(self.range_row))
+        self.pick_button.clicked.connect(self.pick_range)
+        self.range_frame_button.clicked.connect(self.show_range_frame)
+        self.save_pending_button.clicked.connect(self.save_pending)
+        self.discard_pending_button.clicked.connect(self.discard_pending)
+        self.save_as_button.clicked.connect(self.save_pending_as)
         return page
 
     def build_auto_tab(self):
@@ -649,25 +665,27 @@ class ShotWindow(QWidget):
         self.t_end = QTimeEdit(QTime(10, 0))
         for t in (self.t_start, self.t_end):
             t.setDisplayFormat("HH:mm")
-        self.interval = QDoubleSpinBox()
-        self.interval.setRange(0.1, 1440)
-        self.interval.setDecimals(1)
-        self.interval.setValue(5)
-        self.interval.setSuffix(" 分")
+        self.interval = QTimeEdit(QTime(0, 5, 0))
+        self.interval.setDisplayFormat("HH:mm:ss")
+        self.interval.setMinimumTime(QTime(0, 0, 1))
+        self.interval.setToolTip("撮影の間隔（時:分:秒）。上限は 23:59:59（約1440分）です。")
         self.allday_button = QPushButton("終日（00:00〜23:59）")
         self.allday_button.clicked.connect(lambda: (self.t_start.setTime(QTime(0, 0)), self.t_end.setTime(QTime(23, 59))))
         times = QHBoxLayout()
         times.setSpacing(16)
         times.addLayout(labeled("開始", self.t_start))
         times.addLayout(labeled("終了", self.t_end))
-        times.addLayout(labeled("間隔", self.interval))
+        times.addLayout(labeled("間隔（時:分:秒）", self.interval))
         times.addWidget(self.allday_button)
         times.addStretch(1)
         lay.addLayout(times)
 
-        self.keep_awake = QCheckBox("自動撮影中は、パソコンをスリープさせない（スリープすると黒い画像になります）")
+        self.keep_awake = QCheckBox("撮影中は、パソコンが自動でスリープしないようにする")
         self.keep_awake.setChecked(True)
+        self.keep_awake.setToolTip("オンにすると、撮影を始めてから止めるまで、Windowsが自動でスリープに入るのを防ぎます。")
         lay.addWidget(self.keep_awake)
+        lay.addWidget(text_label("防げるのは「自動のスリープ」だけです。画面のロック、手動のスリープ、ふたを閉じる操作は防げません"
+                                 "（スリープ中・ロック中は、黒い画像になります）。", "detail"))
         lay.addStretch(1)
 
         # 開始ボタンは、スクロールしても見えるよう、タブの下に固定する
@@ -748,7 +766,7 @@ class ShotWindow(QWidget):
                 "region_file": self.auto_row.path(), "header": self.auto_header.text(),
                 "mode": self.auto_mode.currentData(), "skip_file": self.skip_edit.text(),
                 "start": self.t_start.time().toString("HH:mm"), "end": self.t_end.time().toString("HH:mm"),
-                "interval": self.interval.value(), "keep_awake": self.keep_awake.isChecked(),
+                "interval_s": self.interval_seconds(), "keep_awake": self.keep_awake.isChecked(),
             },
             "manual": {
                 "naming": self.manual_naming.currentData(), "numbering": self.manual_numbering.isChecked(),
@@ -794,8 +812,11 @@ class ShotWindow(QWidget):
             t = QTime.fromString(a.get(key, ""), "HH:mm")
             if t.isValid():
                 edit.setTime(t)
-        if isinstance(a.get("interval"), (int, float)) and a["interval"] >= 0.1:
-            self.interval.setValue(a["interval"])
+        seconds = a.get("interval_s")
+        if seconds is None and isinstance(a.get("interval"), (int, float)):    # 旧い設定（分）
+            seconds = round(a["interval"] * 60)
+        if isinstance(seconds, (int, float)) and 1 <= seconds < 86400:
+            self.interval.setTime(QTime(0, 0, 0).addSecs(int(seconds)))
         self.keep_awake.setChecked(bool(a.get("keep_awake", True)))
         i = self.manual_naming.findData(m.get("naming"))
         if i >= 0:
@@ -918,13 +939,86 @@ class ShotWindow(QWidget):
         self.pick_into(self.slots[index].row, default_name=f"region{index + 1}.json")
 
     def update_range_metric(self):
-        r = self.range_row.region
+        pending = self.pending_region
+        r = pending if pending is not None else self.range_row.region
+        self.range_caption.setText("指定した範囲（まだ保存していません）" if pending is not None else "今の範囲")
         if r is None:
             self.range_size.setText("—")
             self.range_detail.setText("範囲ファイルがまだ読めません")
         else:
             self.range_size.setText(f"{r[2] - r[0]} × {r[3] - r[1]} px")
             self.range_detail.setText(f"左 {r[0]} ／ 上 {r[1]} ／ 右 {r[2]} ／ 下 {r[3]}")
+        self.save_pending_button.setEnabled(pending is not None)
+        self.discard_pending_button.setEnabled(pending is not None)
+        self.save_as_button.setEnabled(pending is not None or self.range_row.ok)
+
+    def pick_range(self):
+        """範囲をドラッグで指定する。ここでは保存せず、「保存」か「破棄」を待つ。"""
+        region = self.run_picker()
+        if region is None:
+            self.log("範囲の指定を中止しました")
+            return
+        self.pending_region = region
+        self.update_range_metric()
+        self.frame.show_region(region)
+        self.log(f"範囲を指定しました（まだ保存していません）: {region}  （{region[2] - region[0]}×{region[3] - region[1]} px）")
+
+    def show_range_frame(self):
+        if self.pending_region is not None:
+            self.frame.show_region(self.pending_region)
+        else:
+            self.show_frame(self.range_row)
+
+    def write_range(self, path, region):
+        """範囲ファイルに書く。書けなければ警告して False。"""
+        try:
+            core.write_region(path, region)
+        except OSError as e:
+            QMessageBox.warning(self, "範囲の保存", f"範囲ファイルに書けませんでした。\n{e}")
+            return False
+        self.log(f"範囲を保存しました: {path}  {region}  （{region[2] - region[0]}×{region[3] - region[1]} px）")
+        return True
+
+    def save_pending(self):
+        if self.pending_region is None:
+            return
+        path = self.range_row.path()
+        if not path:
+            self.save_pending_as()
+            return
+        if self.write_range(path, self.pending_region):
+            self.finish_range_save(path)
+
+    def discard_pending(self):
+        if self.pending_region is None:
+            return
+        self.pending_region = None
+        self.frame.hide_now()
+        self.update_range_metric()
+        self.log("指定した範囲を破棄しました（保存していません）")
+
+    def save_pending_as(self):
+        """ふつうの「名前を付けて保存」の画面を開く。未保存の範囲があればそれを、なければ今のファイルの範囲を保存する。"""
+        region = self.pending_region if self.pending_region is not None else self.range_row.region
+        if region is None:
+            return
+        start = self.range_row.path() or str(DEFAULT_REGION_FILE)
+        path, _ = QFileDialog.getSaveFileName(self, "範囲ファイルを名前を付けて保存", start, "JSON (*.json);;すべて (*)")
+        if not path:
+            return
+        if not Path(path).suffix:
+            path += ".json"
+        if self.write_range(path, region):
+            self.range_row.set_path(path)
+            self.finish_range_save(path)
+
+    def finish_range_save(self, path):
+        self.pending_region = None
+        self.range_row.refresh()
+        self.update_range_metric()
+        if not self.auto_row.path():
+            self.auto_row.set_path(path)
+        self.save_settings()
 
     # ---------------- 自動撮影
     def choose_skip(self):
@@ -959,11 +1053,14 @@ class ShotWindow(QWidget):
             self.preview.setText("✖ " + err)
             set_role(self.preview, "error")
             return
-        step_s = round(self.interval.value() * 60, 2)
+        step_s = self.interval_seconds()
         now = dt.datetime.now()
         pattern = "%m%d_%H%M%S" if step_s % 60 else "%m%d_%H%M"
         self.preview.setText(f"保存名の例: {core.clean_header(header)}{now.strftime(pattern)}.{self.output.fmt()}")
         set_role(self.preview, "detail")
+
+    def interval_seconds(self):
+        return QTime(0, 0, 0).secsTo(self.interval.time())
 
     def toggle_auto(self):
         if self.auto_running:
@@ -994,7 +1091,7 @@ class ShotWindow(QWidget):
         if problems:
             QMessageBox.warning(self, "撮影を始められません", "\n".join("・" + t for t in problems))
             return
-        step_s = round(self.interval.value() * 60, 2)
+        step_s = self.interval_seconds()
         self.auto_params = {
             "region": self.auto_row.region, "header": self.auto_header.text(), "mode": self.auto_mode.currentData(),
             "skip_file": self.skip_edit.text().strip() or None, "start_s": start_s, "end_s": end_s,
@@ -1158,7 +1255,7 @@ class ShotWindow(QWidget):
 
 def main():
     app = QApplication(sys.argv)
-    app.setApplicationName("DIY AutoML Shot")
+    app.setApplicationName("AS_sniper")
     window = ShotWindow()
     window.show()
     return app.exec()
