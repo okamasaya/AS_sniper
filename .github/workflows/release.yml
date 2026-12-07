@@ -1,12 +1,18 @@
 name: Release (Windows exe)
 
 # v で始まるタグ（例: v0.1.0）を push すると、Windows用の実行形式をビルドして Releases に載せます。
-# Actions タブから手動で実行したときは、ビルド結果を Artifacts に置くだけで、Releases は変えません。
+# Actions タブから手動で実行するときは、「tag」欄にタグ名（例: v0.1.0）を入れると、そのタグで Releases に載せます。
+# 「tag」欄が空欄なら、ビルドして Artifacts に置くだけで、Releases は変えません。
 on:
   push:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Releases に載せるタグ名（例: v0.1.0）。空欄ならビルドだけ"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -41,8 +47,9 @@ jobs:
           path: ShotApp-windows.zip
 
       - name: Publish to Releases
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.event_name == 'push' || github.event.inputs.tag != ''
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" ShotApp-windows.zip --title "${{ github.ref_name }}" --generate-notes
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: gh release create $env:TAG ShotApp-windows.zip --title $env:TAG --generate-notes --target $env:GITHUB_SHA
