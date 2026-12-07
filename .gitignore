@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# アプリが作る、各自のデータ
+shots/
+shot_app_settings.json
+delay_shot_config.json
+region*.json
+skip_dates.txt
+delay_shot.log
+*.part
