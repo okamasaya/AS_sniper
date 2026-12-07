@@ -54,7 +54,9 @@ jobs:
       - name: Zip
         shell: pwsh
         run: |
-          Copy-Item release/README.txt, release/skip_dates.example.txt dist/AS_sniper/
+          # リポジトリ側は release/README.md。zip の中では、Windows でそのまま開ける README.txt にする
+          Copy-Item release/README.md dist/AS_sniper/README.txt
+          Copy-Item release/skip_dates.example.txt dist/AS_sniper/
           Compress-Archive -Path dist/AS_sniper -DestinationPath AS_sniper-windows.zip
 
       - uses: actions/upload-artifact@v4
