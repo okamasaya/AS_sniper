@@ -7,7 +7,7 @@
 
 ### 実行形式（Windows）
 
-[Releases](https://github.com/okamasaya/Auto_scrshot/releases) の `AS_sniper-windows.zip` を展開し、中の `AS_sniper.exe` を実行します。
+[Releases](https://github.com/okamasaya/AS_sniper/releases) の `AS_sniper-windows.zip` を展開し、中の `AS_sniper.exe` を実行します。
 署名のない実行形式なので、初回は Windows の警告（SmartScreen）が出ることがあります。
 
 ### Python で動かす
