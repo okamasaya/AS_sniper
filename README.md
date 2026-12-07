@@ -1,4 +1,4 @@
-# Auto_scrshot（DIY AutoML | Shot）
+# AS_sniper
 
 画面の一部を、決めた時刻に自動で、またはホットキーで撮って保存する Windows 用のデスクトップアプリです。
 画面は PySide6（Qt）で作ってあり、[DIY AutoML](https://github.com/okamasaya/DIY_AutoML) と同じ意匠にそろえています。
@@ -7,7 +7,7 @@
 
 ### 実行形式（Windows）
 
-[Releases](https://github.com/okamasaya/Auto_scrshot/releases) の `ShotApp-windows.zip` を展開し、中の `ShotApp.exe` を実行します。
+[Releases](https://github.com/okamasaya/Auto_scrshot/releases) の `AS_sniper-windows.zip` を展開し、中の `AS_sniper.exe` を実行します。
 署名のない実行形式なので、初回は Windows の警告（SmartScreen）が出ることがあります。
 
 ### Python で動かす
@@ -62,7 +62,7 @@ python shot_app.py
 
 ```
 python tests/smoke_test.py   # 簡易テスト
-build_exe.bat                # 手元で exe を作る（dist\ShotApp\ShotApp.exe）
+build_exe.bat                # 手元で exe を作る（dist\AS_sniper\AS_sniper.exe）
 ```
 
 `v` で始まるタグ（例 `v0.1.0`）を push すると、GitHub Actions が Windows 用の実行形式をビルドして Releases に載せます。

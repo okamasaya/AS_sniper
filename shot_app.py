@@ -515,7 +515,7 @@ class ShotWindow(QWidget):
         self.frame = RegionFrame()
 
         self.setObjectName("shotWindow")
-        self.setWindowTitle("DIY AutoML  |  Shot")
+        self.setWindowTitle("AS_sniper")
         self.setMinimumWidth(640)
         available = QGuiApplication.primaryScreen().availableGeometry().height()
         self.resize(860, max(640, min(1000, available - 40)))
@@ -1255,7 +1255,7 @@ class ShotWindow(QWidget):
 
 def main():
     app = QApplication(sys.argv)
-    app.setApplicationName("DIY AutoML Shot")
+    app.setApplicationName("AS_sniper")
     window = ShotWindow()
     window.show()
     return app.exec()
