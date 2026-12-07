@@ -405,6 +405,43 @@ h1, h2, h3 { margin: 0; line-height: 1.25; }
 .product-preview a { display: block; }
 .product-preview img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .25rem; }
 .product-preview figcaption { padding: .48rem .1rem .05rem; color: var(--muted); font-size: .875rem; }
+.screenshot-grid { display: grid; gap: 1rem; }
+.screenshot-grid-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.screenshot-grid-output { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.screenshot-heading { margin-block: 1.65rem .8rem; font-size: 1.34rem; letter-spacing: -.025em; }
+.screenshot-card {
+  min-width: 0;
+  margin: 0;
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--panel);
+}
+.screenshot-link {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: .3rem;
+  background: var(--panel-deep);
+}
+.screenshot-link:hover { border-color: var(--accent); }
+.screenshot-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: translateY(var(--preview-shift, 0%));
+}
+.screenshot-tab-settings { --preview-shift: -28.4%; }
+.screenshot-grid-output .screenshot-link { aspect-ratio: 3 / 2; }
+.screenshot-output-auto { --preview-shift: -29.5%; }
+.screenshot-output-manual { --preview-shift: -34%; }
+.screenshot-card figcaption {
+  display: grid;
+  gap: .12rem;
+  padding: .6rem .1rem .08rem;
+}
+.screenshot-card figcaption span { color: var(--muted); font-size: .875rem; }
 .method-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -449,6 +486,7 @@ h1, h2, h3 { margin: 0; line-height: 1.25; }
 @media (max-width: 65rem) {
   .hero { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .intro { max-width: 36rem; }
+  .screenshot-grid-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 52rem) {
   body { grid-template-columns: minmax(0, 1fr); }
@@ -503,6 +541,7 @@ h1, h2, h3 { margin: 0; line-height: 1.25; }
   .utility { flex-wrap: wrap; gap: .4rem .65rem; }
   .section { padding-block: 2rem 2.4rem; }
   .edition-grid, .papers-grid, .method-list { grid-template-columns: minmax(0, 1fr); }
+  .screenshot-grid { grid-template-columns: minmax(0, 1fr); }
   .segmented { width: 100%; }
   .segmented button { min-height: 2.55rem; padding-inline: .35rem; }
   .feedback { align-items: flex-start; flex-direction: column; }
