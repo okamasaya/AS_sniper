@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AS_sniperは、指定した画面範囲を予約時刻やホットキーで撮影するWindows用アプリです。ダウンロード、使い方、設定サンプルを掲載しています。">
+  <meta name="theme-color" content="#0b1d15">
+  <title>AS_sniper｜範囲指定・自動スクリーンショット</title>
+  <link rel="icon" href="images/favicon.png" type="image/png">
+  <link rel="stylesheet" href="css/site.css">
+  <script defer src="js/site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+
+  <aside class="sidebar" aria-label="サイトメニュー">
+    <div class="brand-row">
+      <a class="brand" href="#overview">
+        <img class="brand-mark" src="images/favicon.png" width="40" height="40" alt="">
+        <span>AS_sniper</span>
+      </a>
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>メニュー</button>
+    </div>
+    <nav id="site-nav" class="site-nav" aria-label="主ナビゲーション">
+      <a href="#overview" aria-current="location">概要</a>
+      <p>使い方</p>
+      <a href="#get-started">導入・チュートリアル</a>
+      <a href="#samples">設定サンプル</a>
+      <p>プロジェクト</p>
+      <a href="#features">撮影機能</a>
+      <a href="#docs">操作・技術資料</a>
+      <a href="#feedback">お問い合わせ</a>
+    </nav>
+    <div class="side-footer">
+      <a href="https://github.com/okamasaya/AS_sniper">開発リポジトリ</a>
+      <a href="https://github.com/okamasaya/AS_sniper/releases">リリース一覧</a>
+    </div>
+  </aside>
+
+  <div class="content">
+    <header class="utility">
+      <span>AS_sniper 公式サイト</span>
+      <div>
+        <a href="https://github.com/okamasaya/AS_sniper">GitHub</a>
+        <a class="utility-action" href="#get-started">ダウンロード</a>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="overview" class="hero container" aria-labelledby="overview-title">
+        <div class="hero-copy">
+          <p class="category">Windows用スクリーンショットツール</p>
+          <h1 id="overview-title">指定した範囲を、<br>狙った時刻に。</h1>
+          <p class="intro">AS_sniperなら、画面の必要な部分だけを保存できます。決まった時間帯に自動で撮り続けることも、必要なときにホットキーで撮ることもできます。</p>
+          <div class="actions">
+            <a class="button primary" href="#get-started">使い始める</a>
+            <a class="button secondary" href="#samples">サンプルを試す</a>
+          </div>
+        </div>
+
+        <figure class="demo" aria-labelledby="demo-title">
+          <div class="demo-heading">
+            <div>
+              <h2 id="demo-title">撮影の操作例</h2>
+              <p class="demo-subtitle">各タブでできることを確認できます。</p>
+            </div>
+            <div class="segmented" id="demo-controls" role="group" aria-label="表示する撮影の操作例" hidden>
+              <button type="button" aria-controls="demo-region" aria-pressed="true">範囲指定</button>
+              <button type="button" aria-controls="demo-auto" aria-pressed="false">自動撮影</button>
+              <button type="button" aria-controls="demo-manual" aria-pressed="false">手動撮影</button>
+            </div>
+          </div>
+          <div id="demo-region" class="demo-panel">
+            <div class="demo-stage region-stage" role="img" aria-label="画面の一部を赤い枠で囲んだ範囲指定の例">
+              <div class="selection-frame" aria-hidden="true"><span></span></div>
+            </div>
+            <dl class="metrics">
+              <div><dt>撮影範囲の例</dt><dd><strong>640 × 360</strong> px</dd></div>
+              <div><dt>範囲ファイル</dt><dd><code>capture-region.json</code></dd></div>
+            </dl>
+            <p class="demo-note">ドラッグして範囲を選び、赤枠で確認して保存します。</p>
+          </div>
+          <div id="demo-auto" class="demo-panel" hidden>
+            <div class="demo-stage">
+              <ol class="timeline" aria-label="撮影予定時刻の例">
+                <li><time datetime="09:00">09:00</time></li>
+                <li><time datetime="09:05">09:05</time></li>
+                <li><time datetime="09:10">09:10</time></li>
+              </ol>
+            </div>
+            <dl class="metrics">
+              <div><dt>撮影時間帯の例</dt><dd><strong>09:00–09:10</strong></dd></div>
+              <div><dt>撮影間隔</dt><dd><strong>5</strong> 分</dd></div>
+            </dl>
+            <p class="demo-note">営業時間に合わせて時間帯と間隔を設定できます。</p>
+          </div>
+          <div id="demo-manual" class="demo-panel" hidden>
+            <div class="demo-stage">
+              <ol class="hotkeys" aria-label="撮影範囲ごとの既定ホットキー">
+                <li>範囲 1 <kbd>Ctrl+Shift+1</kbd></li>
+                <li>範囲 2 <kbd>Ctrl+Shift+2</kbd></li>
+                <li>範囲 3 <kbd>Ctrl+Shift+3</kbd></li>
+                <li>範囲 4 <kbd>Ctrl+Shift+4</kbd></li>
+              </ol>
+            </div>
+            <dl class="metrics">
+              <div><dt>登録できる撮影範囲</dt><dd><strong>4</strong> つまで</dd></div>
+              <div><dt>撮影方法</dt><dd>ボタンまたはホットキー</dd></div>
+            </dl>
+            <p class="demo-note">よく使う範囲を登録すると、キー操作ですぐ撮影できます。</p>
+          </div>
+        </figure>
+      </section>
+
+      <section id="get-started" class="section container" aria-labelledby="get-started-title">
+        <div class="section-heading">
+          <h2 id="get-started-title">使い始める</h2>
+          <p>起動後、保存先と画像形式を選び、「範囲指定」タブで撮影範囲を保存します。</p>
+        </div>
+        <div class="edition-grid">
+          <article class="edition">
+            <div class="edition-top">
+              <h3>Windows実行版</h3>
+              <p>インストール不要</p>
+            </div>
+            <p>ZIPを展開して、中の <code>AS_sniper.exe</code> を起動します。</p>
+            <div class="download-row">
+              <a class="button primary" href="https://github.com/okamasaya/AS_sniper/releases/latest/download/AS_sniper-windows.zip">Windows版をダウンロード</a>
+            </div>
+            <div class="card-actions">
+              <a href="https://github.com/okamasaya/AS_sniper/releases/latest">最新版のリリース情報</a>
+            </div>
+          </article>
+          <article class="edition edition-python">
+            <div class="edition-top">
+              <h3>Python版</h3>
+              <p>ソースから起動</p>
+            </div>
+            <p>リポジトリを取得し、そのフォルダで次のコマンドを順に実行します。</p>
+            <div class="copy-box">
+              <code id="install-command">python -m pip install -r requirements.txt
+python shot_app.py</code>
+              <button id="copy-command" type="button" hidden>コピー</button>
+            </div>
+            <p id="copy-status" class="copy-status" role="status" hidden></p>
+            <div class="card-actions">
+              <a href="https://github.com/okamasaya/AS_sniper#python-で動かす">Python版の起動手順</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="samples" class="section container" aria-labelledby="samples-title">
+        <div class="section-heading">
+          <h2 id="samples-title">設定サンプル</h2>
+          <p>範囲ファイルと休業日リストをダウンロードして、設定の書き方を確認できます。</p>
+        </div>
+        <div class="samples-grid">
+          <div class="sample-list">
+            <article class="sample">
+              <p class="category">自動・手動撮影</p>
+              <h3>撮影範囲</h3>
+              <p>左・上・右・下の座標を実ピクセルで指定するJSONです。画面に合わせて調整し、「範囲指定」の赤枠で確認してください。</p>
+              <a href="examples/capture-region.json" download>範囲ファイルをダウンロード</a>
+            </article>
+            <article class="sample">
+              <p class="category">自動撮影</p>
+              <h3>休業日リスト</h3>
+              <p>撮影を休む日を <code>YYYY-MM-DD</code> 形式で1行ずつ記入し、自動撮影タブで読み込みます。<code>#</code> から後ろはコメントです。</p>
+              <a href="release/skip_dates.example.txt" download>休業日リストをダウンロード</a>
+            </article>
+          </div>
+          <figure class="product-preview">
+            <a href="images/as-sniper-range.webp" aria-label="AS_sniperの範囲指定画面を拡大">
+              <img src="images/as-sniper-range.webp" width="940" height="728" loading="lazy" alt="AS_sniperの範囲指定タブ。保存先、画像形式、範囲ファイルと640 × 360ピクセルの撮影範囲を表示">
+            </a>
+            <figcaption>AS_sniperの「範囲指定」タブ。保存した範囲をピクセル単位で確認できます。</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="features" class="section container" aria-labelledby="features-title">
+        <div class="section-heading">
+          <h2 id="features-title">撮影機能</h2>
+          <p>保存形式は JPG、PNG、WebP、GIF に対応しています。</p>
+        </div>
+        <dl class="method-list">
+          <div>
+            <dt>範囲指定</dt>
+            <dd>ドラッグで選んだ範囲をJSONに保存し、自動撮影と手動撮影で使い回せます。</dd>
+          </div>
+          <div>
+            <dt>自動撮影</dt>
+            <dd>開始・終了時刻と間隔を設定し、営業日・休業日・全日程モードから撮影日を選べます。</dd>
+          </div>
+          <div>
+            <dt>手動撮影</dt>
+            <dd>4つまでの範囲をボタンまたはホットキーで撮影し、時刻または通し番号で保存できます。</dd>
+          </div>
+        </dl>
+        <a class="detail-link" href="https://github.com/okamasaya/AS_sniper#自動撮影のモード">自動撮影モードの詳細を読む</a>
+      </section>
+
+      <section id="docs" class="section container" aria-labelledby="docs-title">
+        <div class="section-heading">
+          <h2 id="docs-title">操作・技術資料</h2>
+          <p>撮影時の注意点や保存名の規則、コマンド版の使い方を確認できます。</p>
+        </div>
+        <div class="papers-grid">
+          <article class="paper">
+            <h3>クイックガイド</h3>
+            <p>Windows実行版を展開してから、最初の撮影範囲を登録するまでの手順。</p>
+            <a href="https://github.com/okamasaya/AS_sniper/blob/main/release/README.txt">Windows版の説明を読む</a>
+          </article>
+          <article class="paper">
+            <h3>設定と保存名</h3>
+            <p>時刻と連番のファイル名、範囲ファイルの書式、設定やログの保存先。</p>
+            <a href="https://github.com/okamasaya/AS_sniper#ファイル名">設定の詳細を読む</a>
+          </article>
+          <article class="paper">
+            <h3>コマンド版</h3>
+            <p><code>delay_shot.py</code> の起動方法とオプション。範囲ファイルは実行版と共用できます。</p>
+            <a href="https://github.com/okamasaya/AS_sniper/blob/main/delay_shot.py">コマンド版の使い方を読む</a>
+          </article>
+        </div>
+      </section>
+
+      <section id="feedback" class="section container feedback" aria-labelledby="feedback-title">
+        <div>
+          <h2 id="feedback-title">お問い合わせ</h2>
+          <p>不具合や改善案はGitHub Issuesへ。使用したバージョンや再現手順を添えてください。</p>
+        </div>
+        <a class="button secondary" href="https://github.com/okamasaya/AS_sniper/issues">GitHub Issuesを開く</a>
+      </section>
+    </main>
+
+    <footer class="page-footer container">
+      <span>AS_sniper</span>
+      <a href="#overview">ページ上部へ</a>
+    </footer>
+  </div>
+</body>
+</html>
