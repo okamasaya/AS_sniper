@@ -20,4 +20,4 @@
 ■ やめるとき
  フォルダごと削除すれば、すべて消えます（レジストリなどには何も書きません）。
 
-詳しい説明: https://github.com/okamasaya/Auto_scrshot
+詳しい説明: https://github.com/okamasaya/AS_sniper
