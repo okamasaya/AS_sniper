@@ -584,7 +584,7 @@ class ShotWindow(QWidget):
         lay.setSpacing(10)
         lay.addWidget(text_label("撮影範囲を決める", "section"))
         lay.addWidget(text_label("「範囲を指定」を押すと画面が暗くなります。撮りたい範囲をドラッグしてください（Escで中止）。"
-                                 "指定したあと、「保存」で下のファイルに書き込みます。", "detail"))
+                                 "指定したあと、「保存」で範囲ファイルの名前と保存先を選びます。", "detail"))
         self.range_row = RegionFileRow(must_exist=False, default=DEFAULT_REGION_FILE)
         lay.addWidget(self.range_row)
         self.pending_region = None            # 指定したが、まだ保存していない範囲
@@ -600,14 +600,12 @@ class ShotWindow(QWidget):
         self.range_caption = text_label("今の範囲", "section")
         self.range_size = text_label("—", "metric")
         self.range_detail = text_label("", "detail")
-        self.save_pending_button = QPushButton("保存")
-        self.save_pending_button.setObjectName("runButton")
+        self.save_range_button = QPushButton("保存")
+        self.save_range_button.setObjectName("runButton")
         self.discard_pending_button = QPushButton("破棄")
-        self.save_as_button = QPushButton("名前を付けて保存…")
         decide = QHBoxLayout()
-        decide.addWidget(self.save_pending_button)
+        decide.addWidget(self.save_range_button)
         decide.addWidget(self.discard_pending_button)
-        decide.addWidget(self.save_as_button)
         decide.addStretch(1)
         inner.addWidget(self.range_caption)
         inner.addWidget(self.range_size)
@@ -617,9 +615,8 @@ class ShotWindow(QWidget):
         lay.addStretch(1)
         self.pick_button.clicked.connect(self.pick_range)
         self.range_frame_button.clicked.connect(self.show_range_frame)
-        self.save_pending_button.clicked.connect(self.save_pending)
+        self.save_range_button.clicked.connect(self.save_range)
         self.discard_pending_button.clicked.connect(self.discard_pending)
-        self.save_as_button.clicked.connect(self.save_pending_as)
         return page
 
     def build_auto_tab(self):
@@ -837,7 +834,7 @@ class ShotWindow(QWidget):
     def show_help(self):
         QMessageBox.information(self, "使い方", (
             "1. 最上段で、スクショの保存先と形式を決めます。\n"
-            "2. 「範囲指定」タブで、撮りたい範囲をドラッグして範囲ファイルに保存します（赤枠で確認できます）。\n"
+            "2. 「範囲指定」タブで撮りたい範囲をドラッグし、「保存」でファイル名と保存先を選びます（赤枠で確認できます）。\n"
             "3. 「自動撮影」タブ: 開始・終了時刻と間隔を決め、「撮影開始」を押します。ウィンドウは開いたままにしてください。\n"
             "4. 「手動撮影」タブ: 範囲ファイルを4つまで使い分けます。ボタンか、ホットキー（既定 Ctrl+Shift+1〜4）で撮影します。\n\n"
             "休業日リスト: 1行に1日、YYYY-MM-DD の形式で書きます（# 以降はコメント）。\n"
@@ -948,9 +945,8 @@ class ShotWindow(QWidget):
         else:
             self.range_size.setText(f"{r[2] - r[0]} × {r[3] - r[1]} px")
             self.range_detail.setText(f"左 {r[0]} ／ 上 {r[1]} ／ 右 {r[2]} ／ 下 {r[3]}")
-        self.save_pending_button.setEnabled(pending is not None)
+        self.save_range_button.setEnabled(r is not None)
         self.discard_pending_button.setEnabled(pending is not None)
-        self.save_as_button.setEnabled(pending is not None or self.range_row.ok)
 
     def pick_range(self):
         """範囲をドラッグで指定する。ここでは保存せず、「保存」か「破棄」を待つ。"""
@@ -979,16 +975,6 @@ class ShotWindow(QWidget):
         self.log(f"範囲を保存しました: {path}  {region}  （{region[2] - region[0]}×{region[3] - region[1]} px）")
         return True
 
-    def save_pending(self):
-        if self.pending_region is None:
-            return
-        path = self.range_row.path()
-        if not path:
-            self.save_pending_as()
-            return
-        if self.write_range(path, self.pending_region):
-            self.finish_range_save(path)
-
     def discard_pending(self):
         if self.pending_region is None:
             return
@@ -997,26 +983,28 @@ class ShotWindow(QWidget):
         self.update_range_metric()
         self.log("指定した範囲を破棄しました（保存していません）")
 
-    def save_pending_as(self):
-        """ふつうの「名前を付けて保存」の画面を開く。未保存の範囲があればそれを、なければ今のファイルの範囲を保存する。"""
+    def save_range(self):
+        """名前と保存先を選び、選択中または読み込み済みの範囲を保存する。"""
         region = self.pending_region if self.pending_region is not None else self.range_row.region
         if region is None:
             return
         start = self.range_row.path() or str(DEFAULT_REGION_FILE)
-        path, _ = QFileDialog.getSaveFileName(self, "範囲ファイルを名前を付けて保存", start, "JSON (*.json);;すべて (*)")
-        if not path:
+        dialog = QFileDialog(self, "範囲ファイルを名前を付けて保存", start, "JSON (*.json);;すべて (*)")
+        dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
+        dialog.setDefaultSuffix("json")
+        path = dialog.selectedFiles()[0] if dialog.exec() else ""
+        dialog.deleteLater()
+        if not path or not self.write_range(path, region):
             return
-        if not Path(path).suffix:
-            path += ".json"
-        if self.write_range(path, region):
-            self.range_row.set_path(path)
-            self.finish_range_save(path)
 
-    def finish_range_save(self, path):
         self.pending_region = None
-        self.range_row.refresh()
-        self.update_range_metric()
-        if not self.auto_row.path():
+        if self.range_row.path() == path:
+            self.range_row.refresh()
+        else:
+            self.range_row.set_path(path)
+        if self.auto_row.path():
+            self.auto_row.refresh()
+        else:
             self.auto_row.set_path(path)
         self.save_settings()
 

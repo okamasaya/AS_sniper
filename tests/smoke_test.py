@@ -7,10 +7,12 @@ Windows のときだけ、Windows API まわり（座標・ホットキー・ス
   python tests/smoke_test.py
 """
 import datetime as dt
+import json
 import os
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 # Windowsの既定の文字コード(cp1252)では日本語を出力できずに落ちるため、UTF-8にそろえる
@@ -118,10 +120,62 @@ def test_gui(tmp: Path):
     check("手動撮影: 撮影できる", window.capture_slot(0))
     check("手動撮影: ファイルができる", len(list((tmp / "shots").glob("*.jpg"))) == 1)
     check("自動撮影: 範囲ファイルが正しいと開始ボタンが有効", window.auto_button.isEnabled())
+    test_range_save(window, region_file)
     window.save_settings()
     window.close()
     check("設定ファイルが保存される", (tmp / "settings.json").exists())
     app.processEvents()
+
+
+def test_range_save(window, original: Path):
+    from PySide6.QtWidgets import QApplication, QFileDialog
+
+    window.range_row.set_path(original)
+    previous = original.read_bytes()
+    region = [25, 30, 175, 165]
+    window.pending_region = region
+    window.update_range_metric()
+
+    def cancel(dialog):
+        check("範囲指定: 保存ダイアログに現在のファイル名が入る",
+              len(dialog.selectedFiles()) == 1 and Path(dialog.selectedFiles()[0]) == original)
+        return QFileDialog.DialogCode.Rejected
+
+    with patch.object(QFileDialog, "exec", cancel):
+        window.save_range_button.click()
+    check("範囲指定: 保存を取り消しても選択中の範囲と元ファイルが残る",
+          window.pending_region == region and original.read_bytes() == previous)
+
+    def save_to(path):
+        def select_file(dialog):
+            check("範囲指定: ダイアログは名前を付けて保存", dialog.acceptMode() == QFileDialog.AcceptMode.AcceptSave)
+            dialog.selectFile(str(path))
+            return QFileDialog.DialogCode.Accepted
+
+        with patch.object(QFileDialog, "exec", select_file):
+            window.save_range_button.click()
+
+    named = original.with_name("manual-capture.json")
+    save_to(named.with_suffix(""))
+    check("範囲指定: 別名で従来形式のJSONを作成",
+          named.is_file() and json.loads(named.read_text(encoding="utf-8")) == {"region": region})
+    check("範囲指定: 別名保存で元ファイルと自動撮影の指定が残る",
+          original.read_bytes() == previous and Path(window.auto_row.path()) == original)
+    check("範囲指定: 保存済みの範囲も別名で保存できる",
+          window.pending_region is None and Path(window.range_row.path()) == named
+          and window.save_range_button.isEnabled())
+    window.slots[1].row.set_path(named)
+    window.slots[1].header.setText("manual2")
+    window.on_hotkey(2)
+    QApplication.processEvents()
+    shots = list(Path(window.output.folder()).glob("manual2_*.jpg"))
+    check("手動撮影: 別名のJSONを使う枠をホットキーから起動できる", len(shots) == 1)
+    if shots:
+        with Image.open(shots[0]) as image:
+            check("手動撮影: 別名のJSONで指定したサイズで保存する", image.size == (150, 135))
+
+    save_to(original)
+    check("自動撮影: 選択中のJSONを保存し直すと範囲が更新される", window.auto_row.region == region)
 
 
 def main():
