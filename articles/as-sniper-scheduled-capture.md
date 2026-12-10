@@ -8,19 +8,19 @@ published: false
 
 ブラウザーで見ている運行遅延情報を、決まった時間帯に画像で残したい。それがAS_sniperを作ったきっかけです。最初は画面の指定範囲を数分おきに保存するPythonのコマンドでした。範囲や撮影日を画面から設定し、必要なときはホットキーでも撮れるようにしたのが、現在のWindows版です。 [元のコマンド版](https://github.com/okamasaya/AS_sniper/blob/main/delay_shot.py)
 
-同じ位置・大きさの画像を繰り返し集める仕組みは、CSV出力のない業務画面から、AI-OCRに渡す画像を準備する用途にも使えます。この記事では、v0.1.1で、撮影範囲、予定時刻、保存ファイルをどう扱っているかを紹介します。
+同じ位置・大きさの画像を繰り返し集める仕組みは、CSV出力のない業務画面から、AI-OCRに渡す画像を準備する用途にも使えます。この記事では、Windows版 v0.1.2 で、撮影範囲、予定時刻、保存ファイルをどう扱っているかを紹介します。
 
 ## 撮影範囲をファイルとして再利用する
 
-「範囲指定」で画面上をドラッグすると、選んだ場所と大きさを確認できます。「保存」を押すと、左・上・右・下の座標が実ピクセルでJSONに書き込まれます。たとえば次の例は幅640、高さ360ピクセルです。 [範囲ファイルのサンプル](https://github.com/okamasaya/AS_sniper/blob/main/examples/capture-region.json)
+「範囲指定」で画面上をドラッグすると、選んだ場所と大きさを確認できます。「保存」を押してファイル名と保存先を選ぶと、左・上・右・下の座標が実ピクセルでJSONに書き込まれます。たとえば次の例は幅640、高さ360ピクセルです。 [範囲ファイルのサンプル](https://github.com/okamasaya/AS_sniper/blob/main/examples/capture-region.json)
 
 ```json
 {"region": [160, 120, 800, 480]}
 ```
 
-この形式をコマンド版から引き継いだので、同じJSONを自動撮影、手動撮影、コマンド版で使えます。よく使う範囲は手動撮影の4枠に登録でき、既定では `Ctrl+Shift+1`〜`4` で撮り分けられます。
+この形式をコマンド版から引き継いだので、同じJSONを自動撮影、手動撮影、コマンド版で使えます。よく使う範囲を別名で保存し、手動撮影の4枠に登録すれば、既定の `Ctrl+Shift+1`〜`4` で撮り分けられます。
 
-![AS_sniperの範囲指定画面。範囲ファイルの保存先、ドラッグ選択、赤枠の確認ボタンが並ぶ](https://okamasaya.github.io/AS_sniper/images/screenshots/range-tab.png)
+![v0.1.2の範囲指定タブ。選んだ範囲の座標と保存ボタンを表示](https://okamasaya.github.io/AS_sniper/doc/images/fig1_range_tab_v012.png)
 
 座標を再利用する前提は、対象のウィンドウや画面内の項目が同じ位置にあることです。解像度や表示倍率、モニターの配置を変えたときは、赤枠で位置を確かめて取り直します。実装では、Qtの表示座標と撮影に使う実ピクセルが一致するよう、範囲指定時にWindowsのカーソル座標を使っています。 [座標の設計](https://github.com/okamasaya/AS_sniper/blob/main/doc/design.md#座標)
 
@@ -53,4 +53,4 @@ PySide6の画面を持つ `shot_app.py`、範囲ファイル・日程・保存�
 
 今後はmacOS・Linuxへの対応も進めたいと考えています。撮影予定や保存名の処理を活かしつつ、画面取得と座標、グローバルホットキーはOSごとに検証する予定です。
 
-Windows版はZIPを展開して利用できます。撮影画像は指定したローカルフォルダに保存され、文字認識は保存した画像を外部のOCRツールに渡して行います。 [AS_sniperの紹介ページ](https://okamasaya.github.io/AS_sniper/) · [Windows版 v0.1.1](https://github.com/okamasaya/AS_sniper/releases/tag/v0.1.1) · [設計書](https://github.com/okamasaya/AS_sniper/blob/main/doc/design.md) · [仕様書](https://github.com/okamasaya/AS_sniper/blob/main/doc/specification.md)
+Windows版はZIPを展開し、中の `AS_sniper.exe` を起動して使えます。撮影画像は指定したローカルフォルダに保存され、文字認識は保存した画像を外部のOCRツールに渡して行います。 [Windows版 v0.1.2 のZIP](https://github.com/okamasaya/AS_sniper/releases/download/v0.1.2/AS_sniper-windows.zip) · [リリースノート](https://github.com/okamasaya/AS_sniper/releases/tag/v0.1.2) · [AS_sniperの紹介ページ](https://okamasaya.github.io/AS_sniper/) · [設計書](https://github.com/okamasaya/AS_sniper/blob/main/doc/design.md) · [仕様書](https://github.com/okamasaya/AS_sniper/blob/main/doc/specification.md)

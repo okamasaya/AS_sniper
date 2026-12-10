@@ -43,12 +43,12 @@ ignorePublish: true
 
 ## 先に1枚撮って範囲を確かめる
 
-1. `AS_sniper-windows.zip` を展開し、その中の `AS_sniper.exe` を起動します。初回のWindowsの警告については、配布ページに案内があります。 [Windows版 v0.1.1](https://github.com/okamasaya/AS_sniper/releases/tag/v0.1.1)
+1. Windows版 v0.1.2 の `AS_sniper-windows.zip` を展開し、その中の `AS_sniper.exe` を起動します。初回のWindowsの警告については、リリースノートに案内があります。 [Windows版 v0.1.2 のZIP](https://github.com/okamasaya/AS_sniper/releases/download/v0.1.2/AS_sniper-windows.zip) · [リリースノート](https://github.com/okamasaya/AS_sniper/releases/tag/v0.1.2)
 2. 最上段で保存先を指定し、画像形式を **png** にします。PNGは可逆圧縮なので、小さな文字の輪郭を保存時の圧縮で変えずに済みます。
-3. 「範囲指定」タブの「範囲を指定…」を押し、ブラウザー上のカードを少し余白を含めて囲みます。「保存」で範囲をJSONに書き込み、「赤枠で確認（5秒）」で位置を確かめます。
-4. 「手動撮影」タブの枠1に、そのJSONを指定します。「1 を撮影」か、登録できていれば既定の `Ctrl+Shift+1` で1枚撮ります。保存したPNGを開き、3行とも欠けずに写っていることを確認します。
+3. 「範囲指定」タブの「範囲を指定…」を押し、ブラウザー上のカードを少し余白を含めて囲みます。「赤枠で確認（5秒）」で位置を確かめ、「保存」で開いたダイアログで保存先とファイル名を選びます。ここでは `status-region.json` として保存します。
+4. 「手動撮影」タブの枠1で「参照…」を押し、`status-region.json` を選びます。「1 を撮影」か、登録できていれば既定の `Ctrl+Shift+1` で1枚撮ります。保存したPNGを開き、3行とも欠けずに写っていることを確認します。
 
-![範囲指定タブ。ドラッグで決めた範囲を赤枠で確認できる](https://okamasaya.github.io/AS_sniper/doc/images/fig1_range_tab.png)
+![v0.1.2の範囲指定タブ。座標を確認し、保存ボタンから名前と保存先を選べる](https://okamasaya.github.io/AS_sniper/doc/images/fig1_range_tab_v012.png)
 
 ## 同じ範囲を10秒間隔で保存する
 

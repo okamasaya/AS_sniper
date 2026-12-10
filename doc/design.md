@@ -1,6 +1,6 @@
 # AS_sniper 設計書
 
-2026-12-07（バージョン 0.1.1 時点）
+2026-12-10（v0.1.2 時点）
 
 ## 1. 設計方針
 
@@ -62,7 +62,11 @@ flowchart TD
 
 見た目は、DIY AutoML のスタイルシートと同じ objectName（dropArea・resultPanel・runButton など）で揃えています。足したのは、入力部品と「ok」表示だけです。日本語フォントは、Meiryo、Yu Gothic、Hiragino Sans、Noto Sans CJK JP、Noto Sans JP の順に、最初に見つかったものを使います。
 
-範囲指定タブでは、指定した範囲をいったん「未保存の範囲」として持ち、「保存」「破棄」「名前を付けて保存…」のどれかで確定します。手動撮影の枠は、指定とともに保存します。
+範囲指定タブは、ドラッグで決めた座標を `pending_region` に保持します。「保存」では `QFileDialog` を保存モードで開き、現在のパスから保存先フォルダと初期ファイル名を設定します。名前と保存先が確定すると、`shot_core.write_region()` が座標を `{"region": [左, 上, 右, 下]}` の形式で書き出します。読み込み済みの範囲にも同じ保存操作を使えます。
+
+保存ダイアログをキャンセルした場合は `pending_region` を保持します。「破棄」で未保存の選択を取り消します。書き込みに成功すると、範囲指定タブが保存先を参照し、自動撮影タブは選択中のファイルを読み直します。同じ JSON を保存し直した場合は、次の撮影開始時に更新後の範囲を使います。
+
+手動撮影の各枠では、範囲指定タブで作成した JSON を選択できます。枠内の「範囲を指定…」から選ぶ場合は、その枠が使うファイルにその場で保存します。
 
 ## 4. 撮影処理の設計
 
@@ -171,10 +175,10 @@ Windows の CI は、日本語を表示できない文字コードで簡易テ�
 | --- | --- |
 | ビルド | PyInstaller（--windowed、フォルダ形式）。名前は AS_sniper |
 | 実行環境 | GitHub Actions の windows-latest、Python 3.12 |
-| 成果物 | AS_sniper-windows.zip（約58MB） |
+| 成果物 | [AS_sniper-windows.zip（v0.1.2、約58MB）](https://github.com/okamasaya/AS_sniper/releases/download/v0.1.2/AS_sniper-windows.zip) |
 | 同梱物 | README.txt（リポジトリでは release/README.md）、skip_dates.example.txt |
 | 公開文 | release/RELEASE_NOTES.md の手順と、自動生成の変更点 |
-| 版番号 | タグ名（例：v0.1.1） |
+| 版番号 | タグ名（例 [v0.1.2](https://github.com/okamasaya/AS_sniper/releases/tag/v0.1.2)） |
 | 手元でのビルド | build_exe.bat |
 
 フォルダ形式にした理由は、1 ファイルにまとめる形式だと、起動のたびに一時フォルダへ展開するため起動が遅くなりやすく、セキュリティソフトにも誤検知されやすいと言われるからです。署名はしていません。署名には有料の証明書が必要です。
