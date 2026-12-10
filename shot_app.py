@@ -988,10 +988,12 @@ class ShotWindow(QWidget):
         region = self.pending_region if self.pending_region is not None else self.range_row.region
         if region is None:
             return
-        start = self.range_row.path() or str(DEFAULT_REGION_FILE)
-        dialog = QFileDialog(self, "範囲ファイルを名前を付けて保存", start, "JSON (*.json);;すべて (*)")
+        start = Path(self.range_row.path() or DEFAULT_REGION_FILE)
+        dialog = QFileDialog(self, "範囲ファイルを名前を付けて保存", str(start.parent),
+                             "JSON (*.json);;すべて (*)")
         dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
         dialog.setDefaultSuffix("json")
+        dialog.selectFile(start.name)
         path = dialog.selectedFiles()[0] if dialog.exec() else ""
         dialog.deleteLater()
         if not path or not self.write_range(path, region):

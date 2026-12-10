@@ -137,8 +137,10 @@ def test_range_save(window, original: Path):
     window.update_range_metric()
 
     def cancel(dialog):
+        files = dialog.selectedFiles()
+        selected = Path(files[0]) if len(files) == 1 else None
         check("範囲指定: 保存ダイアログに現在のファイル名が入る",
-              len(dialog.selectedFiles()) == 1 and Path(dialog.selectedFiles()[0]) == original)
+              selected is not None and selected.is_file() and selected.samefile(original), files)
         return QFileDialog.DialogCode.Rejected
 
     with patch.object(QFileDialog, "exec", cancel):
