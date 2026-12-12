@@ -1,5 +1,7 @@
 "use strict";
 
+const english = document.documentElement.lang === "en";
+
 const nav = document.querySelector("#site-nav");
 const menuButton = document.querySelector("#menu-toggle");
 const navLinks = [...nav.querySelectorAll('a[href^="#"]')];
@@ -70,14 +72,16 @@ copyButton.hidden = false;
 copyButton.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(command.textContent.trim());
-    copyStatus.textContent = "コマンドをコピーしました。";
+    copyStatus.textContent = english ? "Commands copied." : "コマンドをコピーしました。";
   } catch {
     const selection = window.getSelection();
     const range = document.createRange();
     range.selectNodeContents(command);
     selection.removeAllRanges();
     selection.addRange(range);
-    copyStatus.textContent = "コマンドを選択しました。キーボードのコピー操作を使ってください。";
+    copyStatus.textContent = english
+      ? "Commands selected. Use your keyboard shortcut to copy them."
+      : "コマンドを選択しました。キーボードのコピー操作を使ってください。";
   }
   copyStatus.hidden = false;
 });

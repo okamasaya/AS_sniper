@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AS_sniper is a Windows screenshot tool that captures a selected area on a schedule or with a hotkey. Download the app, try sample settings, and see how it works.">
+  <meta name="theme-color" content="#0b1d15">
+  <link rel="alternate" hreflang="ja" href="../">
+  <title>AS_sniper | Scheduled region screenshots for Windows</title>
+  <link rel="icon" href="../images/favicon.png" type="image/png">
+  <link rel="stylesheet" href="../css/site.css">
+  <script defer src="../js/site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <aside class="sidebar" aria-label="Site menu">
+    <div class="brand-row">
+      <a class="brand" href="#overview">
+        <img class="brand-mark" src="../images/favicon.png" width="40" height="40" alt="">
+        <span>AS_sniper</span>
+      </a>
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>Menu</button>
+    </div>
+    <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+      <a href="#overview" aria-current="location">Overview</a>
+      <p>Using the app</p>
+      <a href="#get-started">Getting started</a>
+      <a href="#samples">Sample settings</a>
+      <a href="#screenshots">Screenshots</a>
+      <p>Project</p>
+      <a href="#features">Capture features</a>
+      <a href="#docs">Documentation</a>
+      <a href="#feedback">Feedback</a>
+    </nav>
+    <div class="side-footer">
+      <a href="https://github.com/okamasaya/AS_sniper">Source repository</a>
+      <a href="https://github.com/okamasaya/AS_sniper/releases">All releases</a>
+    </div>
+  </aside>
+
+  <div class="content">
+    <header class="utility">
+      <span>AS_sniper official site</span>
+      <div>
+        <a href="../" lang="ja" hreflang="ja">日本語</a>
+        <a href="https://zenn.dev/okamasaya/articles/as-sniper-scheduled-capture" hreflang="ja">Zenn</a>
+        <a href="https://qiita.com/okamasaya/items/708c08f0b09a39b4cff5" hreflang="ja">Qiita</a>
+        <a href="https://github.com/okamasaya/AS_sniper">GitHub</a>
+        <a class="utility-action" href="#get-started">Download</a>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="overview" class="hero container" aria-labelledby="overview-title">
+        <div class="hero-copy">
+          <p class="category">Windows screenshot tool</p>
+          <h1 id="overview-title">Pick your region.<br>Take the shot!</h1>
+          <p class="intro">Save just the part of the screen you need. Capture it repeatedly during a set time window, or take a screenshot whenever you need one with a hotkey.</p>
+          <div class="actions">
+            <a class="button primary" href="#get-started">Get started</a>
+            <a class="button secondary" href="#samples">Try sample settings</a>
+          </div>
+        </div>
+
+        <figure class="demo" aria-labelledby="demo-title">
+          <div class="demo-heading">
+            <div>
+              <h2 id="demo-title">Capture demo</h2>
+              <p class="demo-subtitle">See what each tab does.</p>
+            </div>
+            <div class="segmented" id="demo-controls" role="group" aria-label="Capture mode to preview" hidden>
+              <button type="button" aria-controls="demo-region" aria-pressed="true">Region</button>
+              <button type="button" aria-controls="demo-auto" aria-pressed="false">Automatic</button>
+              <button type="button" aria-controls="demo-manual" aria-pressed="false">Manual</button>
+            </div>
+          </div>
+          <div id="demo-region" class="demo-panel">
+            <div class="demo-stage region-stage" role="img" aria-label="Example of a red outline around a selected area of the screen">
+              <div class="selection-frame" aria-hidden="true"><span></span></div>
+            </div>
+            <dl class="metrics">
+              <div><dt>Example region</dt><dd><strong>640 × 360</strong> px</dd></div>
+              <div><dt>Region file</dt><dd><code>capture-region.json</code></dd></div>
+            </dl>
+            <p class="demo-note">Drag to select an area, check the red outline, and save the region.</p>
+          </div>
+          <div id="demo-auto" class="demo-panel" hidden>
+            <div class="demo-stage">
+              <ol class="timeline" aria-label="Example scheduled capture times">
+                <li><time datetime="09:00">09:00</time></li>
+                <li><time datetime="09:05">09:05</time></li>
+                <li><time datetime="09:10">09:10</time></li>
+              </ol>
+            </div>
+            <dl class="metrics">
+              <div><dt>Example time window</dt><dd><strong>09:00–09:10</strong></dd></div>
+              <div><dt>Capture interval</dt><dd><strong>5</strong> min</dd></div>
+            </dl>
+            <p class="demo-note">Set a time window and interval that fit your business hours.</p>
+          </div>
+          <div id="demo-manual" class="demo-panel" hidden>
+            <div class="demo-stage">
+              <ol class="hotkeys" aria-label="Default hotkeys for each capture region">
+                <li>Region 1 <kbd>Ctrl+Shift+1</kbd></li>
+                <li>Region 2 <kbd>Ctrl+Shift+2</kbd></li>
+                <li>Region 3 <kbd>Ctrl+Shift+3</kbd></li>
+                <li>Region 4 <kbd>Ctrl+Shift+4</kbd></li>
+              </ol>
+            </div>
+            <dl class="metrics">
+              <div><dt>Saved regions</dt><dd>Up to <strong>4</strong></dd></div>
+              <div><dt>Capture method</dt><dd>Button or hotkey</dd></div>
+            </dl>
+            <p class="demo-note">Assign your frequently used regions to capture them with a keystroke.</p>
+          </div>
+        </figure>
+      </section>
+
+      <section id="get-started" class="section container" aria-labelledby="get-started-title">
+        <div class="section-heading">
+          <h2 id="get-started-title">Getting started</h2>
+          <p>Choose an output folder and image format. In the Region tab (<span lang="ja">範囲指定</span>), select an area, click Save (<span lang="ja">保存</span>), and choose the name and location of the region file.</p>
+        </div>
+        <div class="edition-grid">
+          <article class="edition">
+            <div class="edition-top">
+              <h3>Windows app</h3>
+              <p>v0.1.2 · No installation required</p>
+            </div>
+            <p>Extract the ZIP and run <code>AS_sniper.exe</code>. The app interface is in Japanese.</p>
+            <div class="download-row">
+              <a class="button primary" href="https://github.com/okamasaya/AS_sniper/releases/download/v0.1.2/AS_sniper-windows.zip">Download for Windows</a>
+            </div>
+            <div class="card-actions">
+              <a href="https://github.com/okamasaya/AS_sniper/releases/tag/v0.1.2" hreflang="ja">v0.1.2 release notes</a>
+            </div>
+          </article>
+          <article class="edition edition-python">
+            <div class="edition-top">
+              <h3>Python version</h3>
+              <p>Run from source</p>
+            </div>
+            <p>Get a copy of the repository and run these commands in that folder.</p>
+            <div class="copy-box">
+              <code id="install-command">python -m pip install -r requirements.txt
+python shot_app.py</code>
+              <button id="copy-command" type="button" hidden>Copy</button>
+            </div>
+            <p id="copy-status" class="copy-status" role="status" hidden></p>
+            <div class="card-actions">
+              <a href="https://github.com/okamasaya/AS_sniper#python-で動かす" hreflang="ja">Python setup guide (Japanese)</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="samples" class="section container" aria-labelledby="samples-title">
+        <div class="section-heading">
+          <h2 id="samples-title">Sample settings</h2>
+          <p>Download the sample region file and list of dates to skip to see how they are formatted.</p>
+        </div>
+        <div class="samples-grid">
+          <div class="sample-list">
+            <article class="sample">
+              <p class="category">Automatic and manual capture</p>
+              <h3>Capture region</h3>
+              <p>The JSON file stores left, top, right, and bottom coordinates in physical pixels. Adjust them for your screen and use the red outline in the Region tab to check the result.</p>
+              <a href="../examples/capture-region.json" download>Download the region file</a>
+            </article>
+            <article class="sample">
+              <p class="category">Automatic capture</p>
+              <h3>Dates to skip</h3>
+              <p>Enter one date per line in <code>YYYY-MM-DD</code> format, then load the file in the Automatic Capture tab. A <code>#</code> starts a comment.</p>
+              <a href="../release/skip_dates.example.txt" download>Download the sample skip list</a>
+            </article>
+          </div>
+          <figure class="product-preview">
+            <a href="../doc/images/fig1_range_tab_v012.png" aria-label="Enlarge the AS_sniper Region tab screenshot">
+              <img src="../doc/images/fig1_range_tab_v012.png" width="940" height="760" loading="lazy" alt="The AS_sniper Region tab showing a selected area of 640 × 360 pixels and the Save button">
+            </a>
+            <figcaption>The Region tab in v0.1.2 shows the selection in pixels before you save it.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="screenshots" class="section container" aria-labelledby="screenshots-title">
+        <div class="section-heading">
+          <h2 id="screenshots-title">Screenshots</h2>
+          <p>See the app's Japanese interface and examples of saved files. Select an image to enlarge it.</p>
+        </div>
+        <div class="screenshot-grid screenshot-grid-tabs">
+          <figure class="screenshot-card">
+            <a class="screenshot-link" href="../images/screenshots/range-tab.png" aria-label="Enlarge the Region tab screenshot">
+              <img src="../images/screenshots/range-tab.png" width="848" height="983" loading="lazy" decoding="async" alt="Region tab showing the region file path, selection button, and red outline preview button">
+            </a>
+            <figcaption><strong>Region</strong><span>Choose an area and check it with a red outline.</span></figcaption>
+          </figure>
+          <figure class="screenshot-card">
+            <a class="screenshot-link screenshot-tab-settings" href="../images/screenshots/auto-tab.png" aria-label="Enlarge the Automatic Capture tab screenshot">
+              <img src="../images/screenshots/auto-tab.png" width="853" height="992" loading="lazy" decoding="async" alt="Automatic Capture tab configured to capture every five minutes from 05:00 to 10:00, with closure dates excluded">
+            </a>
+            <figcaption><strong>Automatic capture</strong><span>Set capture days, a time window, and an interval.</span></figcaption>
+          </figure>
+          <figure class="screenshot-card">
+            <a class="screenshot-link screenshot-tab-settings" href="../images/screenshots/manual-tab.png" aria-label="Enlarge the Manual Capture tab screenshot">
+              <img src="../images/screenshots/manual-tab.png" width="853" height="992" loading="lazy" decoding="async" alt="Manual Capture tab with region files, hotkeys, and capture buttons for individual slots">
+            </a>
+            <figcaption><strong>Manual capture</strong><span>Capture saved regions with a button or hotkey.</span></figcaption>
+          </figure>
+        </div>
+
+        <h3 class="screenshot-heading">Output folder examples</h3>
+        <div class="screenshot-grid screenshot-grid-output">
+          <figure class="screenshot-card">
+            <a class="screenshot-link screenshot-output-auto" href="../images/screenshots/auto-output.png" aria-label="Enlarge the automatic capture output folder screenshot">
+              <img src="../images/screenshots/auto-output.png" width="1022" height="992" loading="lazy" decoding="async" alt="Automatic Capture tab and output folder with images named 1207_143100.jpg and 1207_143110.jpg, ten seconds apart">
+            </a>
+            <figcaption><strong>Automatic capture with timestamps</strong><span>Ten-second captures include seconds in the file names.</span></figcaption>
+          </figure>
+          <figure class="screenshot-card">
+            <a class="screenshot-link screenshot-output-manual" href="../images/screenshots/manual-output.png" aria-label="Enlarge the manual capture output folder screenshot">
+              <img src="../images/screenshots/manual-output.png" width="853" height="992" loading="lazy" decoding="async" alt="Manual Capture tab set to sequential numbering, with 0001.jpg, 0002.jpg, and 0003.jpg in the output folder">
+            </a>
+            <figcaption><strong>Manual capture with sequence numbers</strong><span>The number advances with each shot, from 0001.jpg to 0002.jpg and 0003.jpg.</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="features" class="section container" aria-labelledby="features-title">
+        <div class="section-heading">
+          <h2 id="features-title">Capture features</h2>
+          <p>Save screenshots as JPG, PNG, WebP, or GIF.</p>
+        </div>
+        <dl class="method-list">
+          <div>
+            <dt>Region selection</dt>
+            <dd>Drag to select an area and save it as a named JSON file for automatic or manual capture.</dd>
+          </div>
+          <div>
+            <dt>Automatic capture</dt>
+            <dd>Set a start time, end time, and interval. Capture on Japanese business days, skip extra closure dates, or run every day.</dd>
+          </div>
+          <div>
+            <dt>Manual capture</dt>
+            <dd>Assign up to four regions and capture each one with a button or hotkey. Name shots by timestamp or sequence number.</dd>
+          </div>
+        </dl>
+        <a class="detail-link" href="https://github.com/okamasaya/AS_sniper#自動撮影のモード" hreflang="ja">Read about scheduling modes (Japanese)</a>
+      </section>
+
+      <section id="docs" class="section container" aria-labelledby="docs-title">
+        <div class="section-heading">
+          <h2 id="docs-title">Documentation</h2>
+          <p>These Japanese guides cover setup, file naming, and the command-line tool.</p>
+        </div>
+        <div class="papers-grid">
+          <article class="paper">
+            <h3>Quick start</h3>
+            <p>Extract the Windows app and set up your first capture region.</p>
+            <a href="https://github.com/okamasaya/AS_sniper/blob/main/release/README.md" hreflang="ja">Read the Windows guide</a>
+          </article>
+          <article class="paper">
+            <h3>Settings and file names</h3>
+            <p>Timestamped and numbered names, the region file format, and where settings and logs are stored.</p>
+            <a href="https://github.com/okamasaya/AS_sniper#ファイル名" hreflang="ja">Read about settings and file names</a>
+          </article>
+          <article class="paper">
+            <h3>Command-line tool</h3>
+            <p>Run <code>delay_shot.py</code> with the same region files you use in the desktop app.</p>
+            <a href="https://github.com/okamasaya/AS_sniper/blob/main/delay_shot.py" hreflang="ja">Read the command-line options</a>
+          </article>
+        </div>
+      </section>
+
+      <section id="feedback" class="section container feedback" aria-labelledby="feedback-title">
+        <div>
+          <h2 id="feedback-title">Feedback</h2>
+          <p>Report bugs or suggest improvements on GitHub Issues. Please include your version and steps to reproduce the issue.</p>
+          <p>“Haro, how long can we run TRANS-AM?” <span style="color: #f97316;">“One second! One second!”</span> “…Good enough!” (I had to.)</p>
+        </div>
+        <a class="button secondary" href="https://github.com/okamasaya/AS_sniper/issues">Open GitHub Issues</a>
+      </section>
+    </main>
+
+    <footer class="page-footer container">
+      <span>AS_sniper</span>
+      <a href="#overview">Back to top</a>
+    </footer>
+  </div>
+</body>
+</html>
